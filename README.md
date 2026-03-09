@@ -47,10 +47,10 @@ setup.bat
 Este script:
 - Verifica que Node.js esté instalado
 - Instala las dependencias del servidor (`npm install`)
-- Crea el archivo `winid3-api/.env` desde la plantilla
+- Crea el archivo `winid3-api/.env` desde la plantilla (Si ejecutas el archivo setup.bat solo debes darle los datos que te solicita y crea el archivo por ti)
 
 ### 4. Editar el archivo `.env`
-
+(Si ejecutas el archivo setup.bat solo debes darle los datos que te solicita y crea el archivo por ti) o hazlo manualmente
 Abre `winid3-api/.env` con cualquier editor de texto y rellena tus credenciales:
 
 ```env
