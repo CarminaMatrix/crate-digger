@@ -16,7 +16,7 @@ Aplicación de escritorio para Windows que enriquece automáticamente los metada
 ### 1. Clonar o descargar el repositorio
 
 ```bash
-git clone https://github.com/TU_USUARIO/crate-digger.git
+git clone https://github.com/CarminaMatrix/crate-digger.git
 cd crate-digger
 ```
 
