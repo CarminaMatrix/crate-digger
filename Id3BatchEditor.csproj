@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+
+  <!-- Copiar el servidor Node.js al output al compilar -->
+  <Target Name="CopyNodeServer" AfterTargets="Build">
+    <Exec Command="robocopy &quot;$(ProjectDir)winid3-api&quot; &quot;$(OutputPath)winid3-api&quot; /E /XD .git"
+          ContinueOnError="WarnAndContinue" />
+  </Target>
+
+  <!-- Copiar el servidor Node.js al publicar -->
+  <Target Name="CopyNodeServerOnPublish" AfterTargets="Publish">
+    <Exec Command="robocopy &quot;$(ProjectDir)winid3-api&quot; &quot;$(PublishDir)winid3-api&quot; /E /XD .git"
+          ContinueOnError="WarnAndContinue" />
+  </Target>
+
+</Project>

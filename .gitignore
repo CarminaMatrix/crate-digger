@@ -1,0 +1,12 @@
+# Build / Visual Studio
+bin/
+obj/
+publish/
+.vs/
+*.user
+
+# Secretos - NUNCA subir al repo
+winid3-api/.env
+
+# Node.js - se regenera con npm install
+winid3-api/node_modules/
