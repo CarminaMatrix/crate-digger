@@ -74,8 +74,9 @@ public class MainViewModel : ViewModelBase
         {
             _isPaused = value;
             OnPropertyChanged();
-            (PauseCommand  as RelayCommand)?.RaiseCanExecuteChanged();
+        (PauseCommand  as RelayCommand)?.RaiseCanExecuteChanged();
             (ResumeCommand as RelayCommand)?.RaiseCanExecuteChanged();
+            (GetTagsForSelectionCommand as RelayCommand)?.RaiseCanExecuteChanged();
         }
     }
 
@@ -116,6 +117,16 @@ public class MainViewModel : ViewModelBase
     public ICommand PauseCommand { get; }
     public ICommand ResumeCommand { get; }
     public ICommand CopyStatusMessageCommand { get; }
+    public ICommand GetTagsForSelectionCommand { get; }
+    public ICommand ClearCommand { get; }
+
+    private readonly List<AudioFile> _selectedFiles = new();
+    public void SetSelectedFiles(IEnumerable<AudioFile> files)
+    {
+        _selectedFiles.Clear();
+        _selectedFiles.AddRange(files);
+        (GetTagsForSelectionCommand as RelayCommand)?.RaiseCanExecuteChanged();
+    }
 
     public MainViewModel()
     {
@@ -142,6 +153,22 @@ public class MainViewModel : ViewModelBase
             if (!string.IsNullOrEmpty(StatusMessage))
                 System.Windows.Clipboard.SetText(StatusMessage);
         }, () => HasStatusMessage);
+
+        GetTagsForSelectionCommand = new RelayCommand(
+            async () => await GetTagsAsync(_selectedFiles),
+            () => _selectedFiles.Count > 0 && !IsLoading);
+
+        ClearCommand = new RelayCommand(() =>
+        {
+            _operationCts?.Cancel();
+            _selectedFiles.Clear();
+            Files.Clear();
+            IsFolderLoaded = false;
+            Progress = 0;
+            CurrentFolder = null;
+            StatusMessage = null;
+            (GetTagsForSelectionCommand as RelayCommand)?.RaiseCanExecuteChanged();
+        });
     }
 
     private void LoadFolder()
@@ -189,9 +216,10 @@ public class MainViewModel : ViewModelBase
         }
     }
 
-    private async Task GetTagsAsync()
+    private async Task GetTagsAsync(IEnumerable<AudioFile>? subset = null)
     {
-        if (!IsFolderLoaded || Files.Count == 0)
+        var filesToProcess = subset?.ToList() ?? Files.ToList();
+        if (filesToProcess.Count == 0)
             return;
 
         _operationCts?.Cancel();
@@ -207,15 +235,24 @@ public class MainViewModel : ViewModelBase
         deserOpts.Converters.Add(new NumberToStringConverter());
         var serOpts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
-        int total = Files.Count;
+        int total = filesToProcess.Count;
         int count = 0;
         int ok = 0, err = 0;
 
         try
         {
-            foreach (var file in Files)
+            foreach (var file in filesToProcess)
             {
                 ct.ThrowIfCancellationRequested();
+
+                // Saltar archivos que ya fueron enriquecidos exitosamente
+                if (file.Status == "Tags cargados")
+                {
+                    count++;
+                    Progress = (int)((count / (double)total) * 100);
+                    ok++;
+                    continue;
+                }
 
                 // Si está pausado, esperar hasta que se reanude (o se cancele)
                 if (_pauseTcs is { } pauseTcs)
@@ -457,6 +494,7 @@ public class MainViewModel : ViewModelBase
         {
             int total = Files.Count;
             int count = 0;
+            var notFound = new List<string>();
 
             foreach (var f in Files)
             {
@@ -467,8 +505,9 @@ public class MainViewModel : ViewModelBase
                     if (string.IsNullOrEmpty(f.FilePath) || !System.IO.File.Exists(f.FilePath))
                     {
                         f.Status = "Archivo no encontrado";
-                        f.StatusColor = Brushes.Red;
-                        f.Error = "No existe el fichero en la ruta especificada";
+                        f.StatusColor = Brushes.Orange;
+                        f.Error = "El archivo no existe en disco";
+                        notFound.Add(f.FileName);
                     }
                     else
                     {
@@ -557,6 +596,9 @@ public class MainViewModel : ViewModelBase
 
                 await Task.Delay(20, ct);
             }
+
+            if (notFound.Count > 0)
+                StatusMessage = $"Archivos no encontrados en disco ({notFound.Count}): {string.Join(", ", notFound)}";
         }
         catch (OperationCanceledException)
         {

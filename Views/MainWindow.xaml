@@ -5,7 +5,7 @@
         xmlns:vm="clr-namespace:Id3BatchEditor.ViewModels"
         xmlns:local="clr-namespace:Id3BatchEditor.Infrastructure"
         Title="Crate Digger"
-        Height="620" Width="1100"
+        Height="620" Width="1260"
         Background="Black"
         Foreground="White">
 
@@ -92,6 +92,13 @@
                     BorderBrush="#444"
                     Command="{Binding LoadFolderCommand}"/>
 
+            <Button Content="&#x1F5D1;  Limpiar"
+                    Style="{StaticResource ToolbarButton}"
+                    Width="110"
+                    Background="#2A1010"
+                    BorderBrush="#7A3030"
+                    Command="{Binding ClearCommand}"/>
+
             <Button Content="&#x1F50D;  Obtener tags"
                     Style="{StaticResource ToolbarButton}"
                     Width="160"
@@ -99,6 +106,13 @@
                     BorderBrush="#3A7A3A"
                     Command="{Binding GetTagsCommand}"
                     IsEnabled="{Binding IsFolderLoaded}"/>
+
+            <Button Content="&#x1F3AF;  Tags selecci&#xF3;n"
+                    Style="{StaticResource ToolbarButton}"
+                    Width="150"
+                    Background="#1E2A3A"
+                    BorderBrush="#3A5A7A"
+                    Command="{Binding GetTagsForSelectionCommand}"/>
 
             <Button Content="&#x23F8;  Pausar"
                     Style="{StaticResource ToolbarButton}"
@@ -131,7 +145,10 @@
         </StackPanel>
 
         <!-- TABLA -->
-        <DataGrid Grid.Row="2"
+        <DataGrid x:Name="FilesGrid"
+                  Grid.Row="2"
+                  SelectionMode="Extended"
+                  SelectionChanged="FilesGrid_SelectionChanged"
                   ItemsSource="{Binding Files}"
                   AutoGenerateColumns="False"
                   Background="Black"
